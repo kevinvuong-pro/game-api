@@ -19,11 +19,11 @@ export default tseslint.config(
   ...tseslint.configs.recommendedTypeChecked,
   {
     languageOptions: {
+      sourceType: 'module',
+      ecmaVersion: 'latest',
       globals: {
         ...globals.node,
       },
-      sourceType: 'module',
-      ecmaVersion: 'latest',
       parserOptions: {
         projectService: true,
         tsconfigRootDir: import.meta.dirname,
@@ -32,16 +32,28 @@ export default tseslint.config(
   },
   {
     rules: {
-      // Prettier integration
-      'prettier/prettier': 'error',
-
       // General ESLint rules
       'no-var': 'error',
+
       'no-debugger': 'error',
       'prefer-const': 'error',
+      // Prettier integration
+      'prettier/prettier': 'error',
       'no-duplicate-imports': 'error',
-      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      '@typescript-eslint/no-unsafe-call': 'off',
 
+      '@typescript-eslint/require-await': 'warn',
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unsafe-return': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
+      '@typescript-eslint/no-misused-promises': 'warn',
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/interface-name-prefix': 'off',
+      '@typescript-eslint/no-floating-promises': 'warn',
+      '@typescript-eslint/no-unsafe-member-access': 'off',
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      '@typescript-eslint/explicit-function-return-type': 'off',
+      '@typescript-eslint/explicit-module-boundary-types': 'off',
       // TypeScript specific rules
       '@typescript-eslint/no-unused-vars': [
         'error',
@@ -51,29 +63,17 @@ export default tseslint.config(
           caughtErrorsIgnorePattern: '^_',
         },
       ],
-      '@typescript-eslint/require-await': 'warn',
-      '@typescript-eslint/no-unsafe-call': 'off',
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unsafe-return': 'off',
-      '@typescript-eslint/no-unsafe-argument': 'off',
-      '@typescript-eslint/no-misused-promises': 'warn',
-      '@typescript-eslint/no-unsafe-assignment': 'off',
-      '@typescript-eslint/no-floating-promises': 'warn',
-      '@typescript-eslint/interface-name-prefix': 'off',
-      '@typescript-eslint/no-unsafe-member-access': 'off',
-      '@typescript-eslint/explicit-function-return-type': 'off',
-      '@typescript-eslint/explicit-module-boundary-types': 'off',
     },
   },
   {
     files: ['**/*.spec.ts', 'test/**/*.ts'],
+    rules: {
+      '@typescript-eslint/unbound-method': 'off',
+    },
     languageOptions: {
       globals: {
         ...globals.jest,
       },
-    },
-    rules: {
-      '@typescript-eslint/unbound-method': 'off',
     },
   },
 );

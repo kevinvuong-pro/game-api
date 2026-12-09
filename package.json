@@ -20,8 +20,8 @@
     "prisma:reset": "prisma migrate reset",
     "prisma:migrate": "prisma migrate dev",
     "prisma:generate": "prisma generate",
-    "format:beauty:file": "eslint --config eslint.format.config.mjs --quiet --fix",
-    "format:beauty": "eslint --config eslint.format.config.mjs --quiet --fix \"{src,apps,libs,test}/**/*.ts\""
+    "format:beauty": "eslint --config eslint.format.config.mjs --quiet --fix .",
+    "format:beauty:file": "eslint --config eslint.format.config.mjs --quiet --fix"
   },
   "dependencies": {
     "@nestjs/bullmq": "^11.0.4",
