@@ -1,17 +1,17 @@
-import { RATE_LIMIT_KEY, RateLimit } from '@/common/decorators/rate-limit.decorator';
+import { RateLimit, RATE_LIMIT_KEY } from '@/common/decorators/rate-limit.decorator';
 
 describe('RateLimit', () => {
   const ipLimit = {
     limit: 3,
-    keyPrefix: 'rate:init:',
     windowSeconds: 60,
+    keyPrefix: 'rate:init:',
     keySource: 'ip' as const,
   };
   const hourlyLimit = {
     limit: 15,
-    keyPrefix: 'rate:init:h:',
     windowSeconds: 3600,
     keySource: 'ip' as const,
+    keyPrefix: 'rate:init:h:',
   };
 
   it('throws when no options are provided', () => {

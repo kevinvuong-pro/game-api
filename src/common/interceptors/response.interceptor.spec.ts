@@ -6,7 +6,7 @@ import { ResponseInterceptor } from '@/common/interceptors/response.interceptor'
 function createContext(method: string, url = '/api/guest/init', statusCode = 201) {
   return {
     switchToHttp: () => ({
-      getRequest: () => ({ method, url }),
+      getRequest: () => ({ url, method }),
       getResponse: () => ({ statusCode }),
     }),
   } as ExecutionContext;
@@ -30,11 +30,11 @@ describe('ResponseInterceptor', () => {
 
     expect(result).toEqual(
       expect.objectContaining({
-        success: true,
-        data: { guestId: 'g1' },
-        statusCode: 201,
-        path: '/api/guest/init',
         message,
+        success: true,
+        statusCode: 201,
+        data: { guestId: 'g1' },
+        path: '/api/guest/init',
       }),
     );
     expect(result.timestamp).toEqual(expect.any(String));

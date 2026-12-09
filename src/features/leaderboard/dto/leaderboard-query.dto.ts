@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { Max, Min, IsInt, IsUUID, IsEnum, IsOptional } from 'class-validator';
+import { Max, Min, IsInt, IsEnum, IsUUID, IsOptional } from 'class-validator';
 
 import { GameId } from '@/common/constants';
 

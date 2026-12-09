@@ -4,8 +4,8 @@ import { Global, Module } from '@nestjs/common';
 import { RedisModule } from '@/infra/redis/redis.module';
 import { ApiKeyGuard } from '@/common/guards/api-key.guard';
 import { PrismaModule } from '@/infra/prisma/prisma.module';
-import { RateLimitGuard } from '@/common/guards/rate-limit.guard';
 import { GuestAuthGuard } from '@/common/guards/guest-auth.guard';
+import { RateLimitGuard } from '@/common/guards/rate-limit.guard';
 import { GuestDataModule } from '@/features/guest/guest-data.module';
 
 /**

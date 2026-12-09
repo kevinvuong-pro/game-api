@@ -1,6 +1,5 @@
-import { IsEnum, IsString, MaxLength, IsNotEmpty } from 'class-validator';
-
 import { NotificationLocale } from '@prisma/client';
+import { IsEnum, IsString, MaxLength, IsNotEmpty } from 'class-validator';
 
 export class UpdateDeviceDto {
   @IsString()

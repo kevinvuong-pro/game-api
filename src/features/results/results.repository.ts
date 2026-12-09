@@ -10,13 +10,13 @@ import { LeaderboardScoreApplyService } from '@/features/leaderboard/leaderboard
 
 export interface BatchSubmitResult {
   insertedCount: number;
-  newBest: number | null;
+  newBest: null | number;
   /** Submitting guest rank after this batch (computed inside the same TX). */
-  currentRank: number | null;
-  previousBest: number | null;
+  currentRank: null | number;
+  previousBest: null | number;
   /** Rank of the pre-update #100 guest after this batch (same TX), if tracked. */
-  displacedGuestRank: number | null;
-  guestAtRank100BeforeGuestId: string | null;
+  displacedGuestRank: null | number;
+  guestAtRank100BeforeGuestId: null | string;
 }
 
 @Injectable()
@@ -44,13 +44,13 @@ export class ResultsRepository {
           await tx.$executeRaw`SELECT pg_advisory_xact_lock(${lockKey})`;
 
           const existing = await tx.gameResult.findFirst({
+            select: { id: true },
+            orderBy: { createdAt: 'desc' },
             where: {
               gameId,
               guestId,
               clientResultId: item.clientResultId,
             },
-            select: { id: true },
-            orderBy: { createdAt: 'desc' },
           });
 
           if (existing) {
@@ -63,7 +63,7 @@ export class ResultsRepository {
               guestId,
               score: item.score,
               clientResultId: item.clientResultId,
-              metadata: item.metadata as Prisma.InputJsonValue | undefined,
+              metadata: item.metadata as undefined | Prisma.InputJsonValue,
               playedAt: item.playedAt ? new Date(item.playedAt) : undefined,
             },
           });

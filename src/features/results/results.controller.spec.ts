@@ -8,7 +8,7 @@ describe('ResultsController', () => {
   const controller = new ResultsController(resultsService as unknown as ResultsService);
 
   it('delegates batch submit to the service', async () => {
-    const dto = { gameId: GameId.FRULOOP, items: [] };
+    const dto = { items: [], gameId: GameId.FRULOOP };
     const guest = { guestId: 'g1', gameId: GameId.FRULOOP };
     resultsService.submitResults.mockResolvedValue({ insertedCount: 1 });
 

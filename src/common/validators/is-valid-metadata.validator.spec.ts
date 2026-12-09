@@ -28,8 +28,8 @@ describe('IsValidMetadata', () => {
     expect(
       await validateMetadata({
         combo: 3,
-        source: 'offline',
         note: null,
+        source: 'offline',
       }),
     ).toHaveLength(0);
   });

@@ -1,7 +1,7 @@
 import { GameId, NotificationLocale } from '@prisma/client';
 
 import type { FcmService } from '@/features/notifications/fcm.service';
-import { NOTIFICATION_ROUTES, NOTIFICATION_TYPES } from '@/common/constants';
+import { NOTIFICATION_TYPES, NOTIFICATION_ROUTES } from '@/common/constants';
 import type { DeviceTokenService } from '@/features/notifications/device-token.service';
 import { NotificationDeliveryService } from '@/features/notifications/notification-delivery.service';
 
@@ -42,10 +42,10 @@ describe('NotificationDeliveryService', () => {
 
     await expect(service.sendTop100Exited(GameId.MEMORA, 'g1', 101)).resolves.toBe(true);
     expect(fcmService.sendToToken).toHaveBeenCalledWith('tok', {
-      type: NOTIFICATION_TYPES.TOP_100_EXITED,
       locale: 'vi',
-      route: NOTIFICATION_ROUTES.LEADERBOARD,
       params: { rank: 101 },
+      route: NOTIFICATION_ROUTES.LEADERBOARD,
+      type: NOTIFICATION_TYPES.TOP_100_EXITED,
     });
   });
 
@@ -85,10 +85,10 @@ describe('NotificationDeliveryService', () => {
 
     await expect(
       service.deliver({
-        gameId: GameId.FRULOOP,
         guestId: 'g1',
-        route: NOTIFICATION_ROUTES.LEADERBOARD,
+        gameId: GameId.FRULOOP,
         type: NOTIFICATION_TYPES.RANK_PUSH,
+        route: NOTIFICATION_ROUTES.LEADERBOARD,
       }),
     ).resolves.toBe(false);
     expect(deviceTokenService.markTokenInvalid).toHaveBeenCalledWith('tok');
@@ -101,10 +101,10 @@ describe('NotificationDeliveryService', () => {
 
     await expect(
       service.deliver({
-        gameId: GameId.FRULOOP,
         guestId: 'g1',
-        route: NOTIFICATION_ROUTES.LEADERBOARD,
+        gameId: GameId.FRULOOP,
         type: NOTIFICATION_TYPES.RANK_PUSH,
+        route: NOTIFICATION_ROUTES.LEADERBOARD,
       }),
     ).resolves.toBe(false);
   });

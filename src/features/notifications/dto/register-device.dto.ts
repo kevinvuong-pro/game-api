@@ -1,6 +1,5 @@
-import { IsEnum, IsString, MaxLength, IsNotEmpty } from 'class-validator';
-
 import { DevicePlatform, NotificationLocale } from '@prisma/client';
+import { IsEnum, IsString, MaxLength, IsNotEmpty } from 'class-validator';
 
 export class RegisterDeviceDto {
   @IsString()

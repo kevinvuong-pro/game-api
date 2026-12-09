@@ -1,16 +1,16 @@
-import { DevicePlatform, GameId, NotificationLocale, Prisma } from '@prisma/client';
+import { GameId, Prisma, DevicePlatform, NotificationLocale } from '@prisma/client';
 
 import type { PrismaService } from '@/infra/prisma/prisma.service';
-import { FcmTokenConflictError, GuestRepository } from '@/features/guest/guest.repository';
+import { GuestRepository, FcmTokenConflictError } from '@/features/guest/guest.repository';
 
 describe('GuestRepository', () => {
   const guestPlayer = {
-    findUnique: jest.fn(),
     create: jest.fn(),
     update: jest.fn(),
     findMany: jest.fn(),
-    updateMany: jest.fn(),
     findFirst: jest.fn(),
+    findUnique: jest.fn(),
+    updateMany: jest.fn(),
   };
   const tx = { guestPlayer: { ...guestPlayer } };
   const prisma = {
@@ -36,7 +36,7 @@ describe('GuestRepository', () => {
     guestPlayer.create.mockResolvedValue({ id: 'g1' });
     await repository.create(GameId.FRULOOP, 'hash');
     expect(guestPlayer.create).toHaveBeenCalledWith({
-      data: { gameId: GameId.FRULOOP, authTokenHash: 'hash' },
+      data: { authTokenHash: 'hash', gameId: GameId.FRULOOP },
     });
   });
 
@@ -45,7 +45,7 @@ describe('GuestRepository', () => {
     await repository.updateName(GameId.FRULOOP, 'g1', 'Ada');
     expect(guestPlayer.update).toHaveBeenCalledWith({
       data: { name: 'Ada' },
-      where: { gameId_id: { gameId: GameId.FRULOOP, id: 'g1' } },
+      where: { gameId_id: { id: 'g1', gameId: GameId.FRULOOP } },
     });
   });
 
@@ -74,26 +74,26 @@ describe('GuestRepository', () => {
     await expect(
       repository.registerFcmToken({
         token: 'tok',
-        gameId: GameId.FRULOOP,
         guestId: 'g1',
+        gameId: GameId.FRULOOP,
         platform: DevicePlatform.IOS,
         locale: NotificationLocale.EN,
       }),
     ).resolves.toEqual({ id: 'g1' });
 
     expect(tx.guestPlayer.updateMany).toHaveBeenCalledWith({
+      data: { fcmToken: null, devicePlatform: null, notificationLocale: null },
       where: {
         fcmToken: 'tok',
         NOT: { AND: [{ id: 'g1' }, { gameId: GameId.FRULOOP }] },
       },
-      data: { fcmToken: null, devicePlatform: null, notificationLocale: null },
     });
     expect(tx.guestPlayer.update).toHaveBeenCalledWith({
-      where: { gameId_id: { gameId: GameId.FRULOOP, id: 'g1' } },
+      where: { gameId_id: { id: 'g1', gameId: GameId.FRULOOP } },
       data: {
         fcmToken: 'tok',
-        notificationLocale: NotificationLocale.EN,
         devicePlatform: DevicePlatform.IOS,
+        notificationLocale: NotificationLocale.EN,
       },
     });
   });
@@ -109,10 +109,10 @@ describe('GuestRepository', () => {
     await expect(
       repository.registerFcmToken({
         token: 'tok',
-        gameId: GameId.FRULOOP,
         guestId: 'g1',
-        platform: DevicePlatform.ANDROID,
+        gameId: GameId.FRULOOP,
         locale: NotificationLocale.VI,
+        platform: DevicePlatform.ANDROID,
       }),
     ).rejects.toBeInstanceOf(FcmTokenConflictError);
   });
@@ -123,8 +123,8 @@ describe('GuestRepository', () => {
     await expect(
       repository.registerFcmToken({
         token: 'tok',
-        gameId: GameId.FRULOOP,
         guestId: 'g1',
+        gameId: GameId.FRULOOP,
         platform: DevicePlatform.IOS,
         locale: NotificationLocale.EN,
       }),
@@ -151,11 +151,11 @@ describe('GuestRepository', () => {
       repository.updateFcmToken(GameId.FRULOOP, 'g1', 'new', NotificationLocale.VI),
     ).resolves.toEqual({ id: 'g1' });
     expect(tx.guestPlayer.update).toHaveBeenCalledWith({
-      where: { gameId_id: { gameId: GameId.FRULOOP, id: 'g1' } },
+      where: { gameId_id: { id: 'g1', gameId: GameId.FRULOOP } },
       data: {
         fcmToken: 'new',
-        notificationLocale: NotificationLocale.VI,
         devicePlatform: DevicePlatform.ANDROID,
+        notificationLocale: NotificationLocale.VI,
       },
     });
   });
@@ -173,8 +173,8 @@ describe('GuestRepository', () => {
     expect(guestPlayer.updateMany).toHaveBeenCalledTimes(2);
     expect(guestPlayer.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        take: 10,
         skip: 1,
+        take: 10,
         cursor: { id: 'cursor-1' },
         where: { gameId: GameId.FRULOOP, fcmToken: { not: null } },
       }),

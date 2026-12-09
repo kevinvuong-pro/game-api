@@ -12,7 +12,7 @@ export interface GuestRankInfo {
 export class LeaderboardRankResolverService {
   constructor(private readonly leaderboardRepository: LeaderboardRepository) {}
 
-  async resolveRank(gameId: GameId, guestId: string): Promise<GuestRankInfo | null> {
+  async resolveRank(gameId: GameId, guestId: string): Promise<null | GuestRankInfo> {
     const row = await this.leaderboardRepository.getGuestBestScore(gameId, guestId);
     if (!row) {
       return null;

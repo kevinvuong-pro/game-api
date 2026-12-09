@@ -10,6 +10,8 @@ import { NotificationsModule } from '@/features/notifications/notifications.modu
 import { LeaderboardDataModule } from '@/features/leaderboard/leaderboard-data.module';
 
 @Module({
+  controllers: [ResultsController],
+  providers: [ResultsService, ResultsRepository],
   imports: [
     PrismaModule,
     MaintenanceModule,
@@ -17,7 +19,5 @@ import { LeaderboardDataModule } from '@/features/leaderboard/leaderboard-data.m
     NotificationsModule,
     LeaderboardDataModule,
   ],
-  controllers: [ResultsController],
-  providers: [ResultsService, ResultsRepository],
 })
 export class ResultsModule {}

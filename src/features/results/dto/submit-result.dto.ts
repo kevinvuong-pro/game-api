@@ -3,8 +3,8 @@ import {
   Min,
   IsInt,
   IsString,
-  MaxLength,
   IsISO8601,
+  MaxLength,
   IsNotEmpty,
   IsOptional,
 } from 'class-validator';
@@ -33,5 +33,5 @@ export class SubmitResultDto {
 
   @IsOptional()
   @IsValidMetadata()
-  metadata?: Record<string, string | number | boolean | null>;
+  metadata?: Record<string, null | number | string | boolean>;
 }

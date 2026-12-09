@@ -58,7 +58,7 @@ export class RankPushProcessor extends WorkerHost {
     }
 
     const weekKey = job.data.weekKey ?? getRankPushWeekKey();
-    const { gameId, cursor } = job.data;
+    const { cursor, gameId } = job.data;
     const devices = await this.deviceTokenService.findActiveTokenBatch(
       gameId,
       cursor,

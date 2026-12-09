@@ -1,10 +1,11 @@
 import helmet from 'helmet';
 import compression from 'compression';
-import { AppModule } from '@/app.module';
 import { NestFactory } from '@nestjs/core';
+import { Logger, HttpException, ValidationPipe } from '@nestjs/common';
+
+import { AppModule } from '@/app.module';
 import { HttpExceptionFilter } from '@/common/filters';
 import { ResponseInterceptor } from '@/common/interceptors';
-import { Logger, HttpException, ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -19,11 +20,11 @@ async function bootstrap() {
 
   app.use(
     helmet({
+      contentSecurityPolicy: process.env.NODE_ENV === 'production',
       hsts: {
         maxAge: 31536000,
         includeSubDomains: true,
       },
-      contentSecurityPolicy: process.env.NODE_ENV === 'production',
     }),
   );
 

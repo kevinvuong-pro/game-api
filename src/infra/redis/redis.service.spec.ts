@@ -7,11 +7,11 @@ import { REDIS_CLIENT, RedisService, createRedisClient } from '@/infra/redis/red
 
 jest.mock('ioredis', () => {
   const MockRedis = jest.fn().mockImplementation(() => ({
-    ping: jest.fn(),
+    del: jest.fn(),
     get: jest.fn(),
     set: jest.fn(),
-    del: jest.fn(),
     eval: jest.fn(),
+    ping: jest.fn(),
     quit: jest.fn(),
   }));
   return { __esModule: true, default: MockRedis };
@@ -30,8 +30,8 @@ describe('createRedisClient', () => {
     createRedisClient(configService as unknown as ConfigService);
     expect(Redis).toHaveBeenCalledWith('redis://localhost:6379', {
       keepAlive: 10_000,
-      connectTimeout: 5_000,
       commandTimeout: 3_000,
+      connectTimeout: 5_000,
       maxRetriesPerRequest: 3,
     });
   });
@@ -39,11 +39,11 @@ describe('createRedisClient', () => {
 
 describe('RedisService', () => {
   const redis = {
-    ping: jest.fn(),
+    del: jest.fn(),
     get: jest.fn(),
     set: jest.fn(),
-    del: jest.fn(),
     eval: jest.fn(),
+    ping: jest.fn(),
     quit: jest.fn(),
   };
   let service: RedisService;

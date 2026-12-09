@@ -1,5 +1,5 @@
 import { GameId } from '@prisma/client';
-import { UnauthorizedException, type ExecutionContext } from '@nestjs/common';
+import { type ExecutionContext, UnauthorizedException } from '@nestjs/common';
 
 import { hashSecretToken } from '@/common/utils';
 import type { RedisService } from '@/infra/redis/redis.service';
@@ -7,7 +7,7 @@ import { GuestAuthGuard } from '@/common/guards/guest-auth.guard';
 import type { GuestRepository } from '@/features/guest/guest.repository';
 
 function createContext(authorization?: string): ExecutionContext {
-  const request: { headers: { authorization?: string }; user?: unknown } = {
+  const request: { user?: unknown; headers: { authorization?: string } } = {
     headers: authorization ? { authorization } : {},
   };
 

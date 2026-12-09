@@ -1,6 +1,6 @@
 import { GameId } from '@prisma/client';
+import { validatePlain, constraintNames } from '@test/dto';
 
-import { constraintNames, validatePlain } from '@test/dto';
 import { InitGuestDto } from '@/features/guest/dto/init-guest.dto';
 import { UpdateNameDto } from '@/features/guest/dto/update-name.dto';
 
@@ -20,7 +20,7 @@ describe('InitGuestDto', () => {
 
 describe('UpdateNameDto', () => {
   it('trims and accepts a display name', async () => {
-    const { instance, errors } = await validatePlain(UpdateNameDto, { name: '  Ada  ' });
+    const { errors, instance } = await validatePlain(UpdateNameDto, { name: '  Ada  ' });
     expect(errors).toHaveLength(0);
     expect(instance.name).toBe('Ada');
   });

@@ -1,17 +1,17 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
-import { DevicePlatform, GameId, NotificationLocale } from '@prisma/client';
+import { GameId, DevicePlatform, NotificationLocale } from '@prisma/client';
 
 import { DeviceTokenService } from '@/features/notifications/device-token.service';
-import { FcmTokenConflictError, type GuestRepository } from '@/features/guest/guest.repository';
+import { type GuestRepository, FcmTokenConflictError } from '@/features/guest/guest.repository';
 
 const guest = { guestId: 'g1', gameId: GameId.FRULOOP };
 
 describe('DeviceTokenService', () => {
   const guestRepository = {
-    registerFcmToken: jest.fn(),
     updateFcmToken: jest.fn(),
-    unregisterFcmToken: jest.fn(),
+    registerFcmToken: jest.fn(),
     findActiveFcmToken: jest.fn(),
+    unregisterFcmToken: jest.fn(),
     markFcmTokenInvalid: jest.fn(),
     findActiveFcmTokenBatch: jest.fn(),
   };
@@ -33,10 +33,10 @@ describe('DeviceTokenService', () => {
     await expect(service.registerDevice(guest, dto)).resolves.toEqual({ guestId: 'g1' });
     expect(guestRepository.registerFcmToken).toHaveBeenCalledWith({
       token: 'tok',
-      locale: NotificationLocale.EN,
-      gameId: GameId.FRULOOP,
       guestId: 'g1',
+      gameId: GameId.FRULOOP,
       platform: DevicePlatform.IOS,
+      locale: NotificationLocale.EN,
     });
   });
 
@@ -46,8 +46,8 @@ describe('DeviceTokenService', () => {
     await expect(
       service.registerDevice(guest, {
         token: 'tok',
-        platform: DevicePlatform.ANDROID,
         locale: NotificationLocale.VI,
+        platform: DevicePlatform.ANDROID,
       }),
     ).rejects.toBeInstanceOf(ConflictException);
   });

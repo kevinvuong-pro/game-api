@@ -13,9 +13,9 @@ export interface DeliverNotificationInput {
   route: string;
   gameId: GameId;
   guestId: string;
-  locale?: string | null;
-  fcmToken?: string | null;
-  params?: Record<string, string | number>;
+  locale?: null | string;
+  fcmToken?: null | string;
+  params?: Record<string, number | string>;
   type: (typeof NOTIFICATION_TYPES)[keyof typeof NOTIFICATION_TYPES];
 }
 
@@ -42,12 +42,12 @@ export class NotificationDeliveryService {
     gameId: GameId,
     guestId: string,
     rank: number,
-    locale?: string | null,
-    fcmToken?: string | null,
+    locale?: null | string,
+    fcmToken?: null | string,
   ): Promise<boolean> {
     return this.deliver({
-      locale,
       gameId,
+      locale,
       guestId,
       fcmToken,
       params: { rank },

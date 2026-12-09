@@ -8,7 +8,7 @@ describe('LeaderboardController', () => {
   const controller = new LeaderboardController(leaderboardService as unknown as LeaderboardService);
 
   it('delegates query parsing to the service', async () => {
-    const query = { gameId: GameId.FRULOOP, page: 1, limit: 20 };
+    const query = { page: 1, limit: 20, gameId: GameId.FRULOOP };
     leaderboardService.getLeaderboard.mockResolvedValue({ items: [] });
 
     await expect(controller.getLeaderboard(query)).resolves.toEqual({ items: [] });

@@ -11,9 +11,9 @@ import {
 
 export interface PushNotificationPayload {
   route: string;
-  locale?: string | null;
+  locale?: null | string;
   type: NotificationType;
-  params?: Record<string, string | number>;
+  params?: Record<string, number | string>;
 }
 
 export interface PushSendResult {
@@ -25,7 +25,7 @@ export interface PushSendResult {
 export class FcmService implements OnModuleInit {
   private readonly logger = new Logger(FcmService.name);
 
-  private messaging: admin.messaging.Messaging | null = null;
+  private messaging: null | admin.messaging.Messaging = null;
 
   constructor(private readonly configService: ConfigService) {}
 
@@ -81,12 +81,12 @@ export class FcmService implements OnModuleInit {
           body: content.body,
           title: content.title,
         },
-        data: {
-          type: payload.type,
-          route: payload.route,
-          ...Object.fromEntries(
-            Object.entries(payload.params ?? {}).map(([key, value]) => [key, String(value)]),
-          ),
+        apns: {
+          payload: {
+            aps: {
+              sound: 'default',
+            },
+          },
         },
         android: {
           priority: 'high',
@@ -94,12 +94,12 @@ export class FcmService implements OnModuleInit {
             channelId: FCM_ANDROID_CHANNEL_ID,
           },
         },
-        apns: {
-          payload: {
-            aps: {
-              sound: 'default',
-            },
-          },
+        data: {
+          type: payload.type,
+          route: payload.route,
+          ...Object.fromEntries(
+            Object.entries(payload.params ?? {}).map(([key, value]) => [key, String(value)]),
+          ),
         },
       });
 

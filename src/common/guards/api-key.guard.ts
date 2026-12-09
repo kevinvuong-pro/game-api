@@ -1,6 +1,6 @@
 import {
-  Injectable,
   HttpStatus,
+  Injectable,
   CanActivate,
   HttpException,
   ExecutionContext,

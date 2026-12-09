@@ -54,8 +54,8 @@ export class ResultsService {
     gameId: GameId,
     submitterGuestId: string,
     batchResult: {
-      displacedGuestRank: number | null;
-      guestAtRank100BeforeGuestId: string | null;
+      displacedGuestRank: null | number;
+      guestAtRank100BeforeGuestId: null | string;
     },
   ): void {
     const displacedGuestId = batchResult.guestAtRank100BeforeGuestId;

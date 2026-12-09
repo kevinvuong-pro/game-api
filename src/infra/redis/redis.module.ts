@@ -5,6 +5,7 @@ import { REDIS_CLIENT, RedisService, createRedisClient } from './redis.service';
 
 @Global()
 @Module({
+  exports: [RedisService, REDIS_CLIENT],
   providers: [
     RedisService,
     {
@@ -13,6 +14,5 @@ import { REDIS_CLIENT, RedisService, createRedisClient } from './redis.service';
       useFactory: createRedisClient,
     },
   ],
-  exports: [RedisService, REDIS_CLIENT],
 })
 export class RedisModule {}

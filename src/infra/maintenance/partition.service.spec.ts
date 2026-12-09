@@ -35,8 +35,8 @@ describe('PartitionService', () => {
 
   it('uses the provided transaction client for insert-date ensures', async () => {
     const tx = {
-      $queryRaw: jest.fn().mockResolvedValue([{ exists: true }]),
       $executeRawUnsafe: jest.fn(),
+      $queryRaw: jest.fn().mockResolvedValue([{ exists: true }]),
     };
 
     await service.ensurePartitionForInsertDate(new Date('2025-12-31T00:00:00.000Z'), tx as never);

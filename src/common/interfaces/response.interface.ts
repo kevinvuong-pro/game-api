@@ -20,8 +20,8 @@ interface SuccessResponse<T = unknown> {
 
 interface ValidationError {
   field: string;
-  value?: unknown;
   message: string;
+  value?: unknown;
   constraint?: string;
 }
 

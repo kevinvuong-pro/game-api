@@ -1,11 +1,11 @@
 import { ConfigService } from '@nestjs/config';
 
 import { FcmService } from '@/features/notifications/fcm.service';
-import { FCM_ANDROID_CHANNEL_ID, NOTIFICATION_TYPES } from '@/common/constants';
+import { NOTIFICATION_TYPES, FCM_ANDROID_CHANNEL_ID } from '@/common/constants';
 
 const firebaseState = {
-  apps: [] as unknown[],
   send: jest.fn(),
+  apps: [] as unknown[],
   initializeApp: jest.fn(),
   cert: jest.fn((value: unknown) => value),
 };
@@ -14,16 +14,16 @@ jest.mock('firebase-admin', () => ({
   get apps() {
     return firebaseState.apps;
   },
-  initializeApp: (config: unknown) => {
-    firebaseState.initializeApp(config);
-    firebaseState.apps.push({ name: '[DEFAULT]' });
-  },
   credential: {
     cert: (value: unknown) => firebaseState.cert(value),
   },
   messaging: () => ({
     send: (...args: unknown[]) => firebaseState.send(...args),
   }),
+  initializeApp: (config: unknown) => {
+    firebaseState.initializeApp(config);
+    firebaseState.apps.push({ name: '[DEFAULT]' });
+  },
 }));
 
 function createService(env: Record<string, string | undefined> = {}) {
@@ -51,25 +51,25 @@ describe('FcmService', () => {
   it('initializes Firebase and unescapes the private key', () => {
     const service = createService({
       FIREBASE_PROJECT_ID: 'proj',
-      FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
       FIREBASE_PRIVATE_KEY: '-----BEGIN\\nKEY-----',
+      FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
     });
     service.onModuleInit();
 
     expect(service.isEnabled()).toBe(true);
     expect(firebaseState.cert).toHaveBeenCalledWith({
       projectId: 'proj',
-      clientEmail: 'svc@proj.iam.gserviceaccount.com',
       privateKey: '-----BEGIN\nKEY-----',
+      clientEmail: 'svc@proj.iam.gserviceaccount.com',
     });
   });
 
   it('does not initialize a second app when one already exists', () => {
     firebaseState.apps.push({ name: 'existing' });
     const service = createService({
+      FIREBASE_PRIVATE_KEY: 'key',
       FIREBASE_PROJECT_ID: 'proj',
       FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
-      FIREBASE_PRIVATE_KEY: 'key',
     });
     service.onModuleInit();
 
@@ -82,9 +82,9 @@ describe('FcmService', () => {
       throw new Error('bad key');
     });
     const service = createService({
+      FIREBASE_PRIVATE_KEY: 'key',
       FIREBASE_PROJECT_ID: 'proj',
       FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
-      FIREBASE_PRIVATE_KEY: 'key',
     });
     service.onModuleInit();
 
@@ -97,57 +97,57 @@ describe('FcmService', () => {
 
     await expect(
       service.sendToToken('tok', {
-        type: NOTIFICATION_TYPES.RANK_PUSH,
-        route: 'Leaderboard',
         params: { rank: 1 },
+        route: 'Leaderboard',
+        type: NOTIFICATION_TYPES.RANK_PUSH,
       }),
     ).resolves.toEqual({ success: false });
   });
 
   it('sends a localized payload with android and apns options', async () => {
     const service = createService({
+      FIREBASE_PRIVATE_KEY: 'key',
       FIREBASE_PROJECT_ID: 'proj',
       FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
-      FIREBASE_PRIVATE_KEY: 'key',
     });
     service.onModuleInit();
     firebaseState.send.mockResolvedValue('id');
 
     await expect(
       service.sendToToken('tok', {
-        type: NOTIFICATION_TYPES.RANK_PUSH,
         locale: 'vi',
-        route: 'Leaderboard',
         params: { rank: 8 },
+        route: 'Leaderboard',
+        type: NOTIFICATION_TYPES.RANK_PUSH,
       }),
     ).resolves.toEqual({ success: true });
 
     expect(firebaseState.send).toHaveBeenCalledWith({
       token: 'tok',
+      apns: {
+        payload: { aps: { sound: 'default' } },
+      },
       notification: {
         title: 'Cập nhật thứ hạng',
         body: 'Hiện bạn đang đứng hạng #8.',
-      },
-      data: {
-        type: NOTIFICATION_TYPES.RANK_PUSH,
-        route: 'Leaderboard',
-        rank: '8',
       },
       android: {
         priority: 'high',
         notification: { channelId: FCM_ANDROID_CHANNEL_ID },
       },
-      apns: {
-        payload: { aps: { sound: 'default' } },
+      data: {
+        rank: '8',
+        route: 'Leaderboard',
+        type: NOTIFICATION_TYPES.RANK_PUSH,
       },
     });
   });
 
   it('flags invalid registration tokens', async () => {
     const service = createService({
+      FIREBASE_PRIVATE_KEY: 'key',
       FIREBASE_PROJECT_ID: 'proj',
       FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
-      FIREBASE_PRIVATE_KEY: 'key',
     });
     service.onModuleInit();
     const error = Object.assign(new Error('invalid'), {
@@ -156,35 +156,35 @@ describe('FcmService', () => {
     firebaseState.send.mockRejectedValue(error);
 
     await expect(
-      service.sendToToken('tok', { type: NOTIFICATION_TYPES.TOP_100_EXITED, route: 'Leaderboard' }),
+      service.sendToToken('tok', { route: 'Leaderboard', type: NOTIFICATION_TYPES.TOP_100_EXITED }),
     ).resolves.toEqual({ success: false, invalidToken: true });
   });
 
   it('returns a generic failure for other send errors', async () => {
     const service = createService({
+      FIREBASE_PRIVATE_KEY: 'key',
       FIREBASE_PROJECT_ID: 'proj',
       FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
-      FIREBASE_PRIVATE_KEY: 'key',
     });
     service.onModuleInit();
     firebaseState.send.mockRejectedValue(new Error('network'));
 
     await expect(
-      service.sendToToken('tok', { type: NOTIFICATION_TYPES.RANK_PUSH, route: 'Leaderboard' }),
+      service.sendToToken('tok', { route: 'Leaderboard', type: NOTIFICATION_TYPES.RANK_PUSH }),
     ).resolves.toEqual({ success: false });
   });
 
   it('does not treat non-Error throwables as invalid tokens', async () => {
     const service = createService({
+      FIREBASE_PRIVATE_KEY: 'key',
       FIREBASE_PROJECT_ID: 'proj',
       FIREBASE_CLIENT_EMAIL: 'svc@proj.iam.gserviceaccount.com',
-      FIREBASE_PRIVATE_KEY: 'key',
     });
     service.onModuleInit();
     firebaseState.send.mockRejectedValue('nope');
 
     await expect(
-      service.sendToToken('tok', { type: NOTIFICATION_TYPES.RANK_PUSH, route: 'Leaderboard' }),
+      service.sendToToken('tok', { route: 'Leaderboard', type: NOTIFICATION_TYPES.RANK_PUSH }),
     ).resolves.toEqual({ success: false });
   });
 });

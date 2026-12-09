@@ -15,8 +15,8 @@ describe('AppController', () => {
 
   it('returns the health payload when all services are up', async () => {
     appService.checkHealth.mockResolvedValue({
-      healthy: true,
       status: 'ok',
+      healthy: true,
       services: { db: 'connected', redis: 'connected' },
     });
 

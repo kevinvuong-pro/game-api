@@ -30,13 +30,14 @@ export class LeaderboardService {
 
     const names = await this.guestRepository.findNamesByIds(items.map((entry) => entry.guestId));
 
-    let self: { rank: number; bestScore: number } | null = null;
+    let self: null | { rank: number; bestScore: number } = null;
     if (query.guestId) {
       self = await this.resolveSelfRank(gameId, query.guestId);
     }
 
     return {
       page,
+      self,
       limit,
       total,
       gameId,
@@ -46,7 +47,6 @@ export class LeaderboardService {
         bestScore: entry.bestScore,
         name: names.get(entry.guestId) ?? null,
       })),
-      self,
     };
   }
 

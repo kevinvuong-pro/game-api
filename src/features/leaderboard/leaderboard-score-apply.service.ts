@@ -8,9 +8,9 @@ import { LeaderboardRepository } from '@/features/leaderboard/leaderboard.reposi
 export interface LeaderboardScoreDelta {
   newBest: number;
   currentRank: number;
-  previousBest: number | null;
-  displacedGuestRank: number | null;
-  guestAtRank100BeforeGuestId: string | null;
+  previousBest: null | number;
+  displacedGuestRank: null | number;
+  guestAtRank100BeforeGuestId: null | string;
 }
 
 /**
@@ -76,7 +76,7 @@ export class LeaderboardScoreApplyService {
       previousBestAfterLock,
     );
 
-    let displacedGuestRank: number | null = null;
+    let displacedGuestRank: null | number = null;
     if (guestAtRank100BeforeGuestId && guestAtRank100BeforeGuestId !== guestId) {
       const displaced = await this.leaderboardRepository.getGuestBestScoreTx(
         tx,
@@ -124,8 +124,8 @@ export class LeaderboardScoreApplyService {
   ): Promise<LeaderboardScoreDelta> {
     const currentRank = await this.resolveRankFromScoreTx(tx, gameId, guestId, bestScore);
     return {
-      newBest: bestScore,
       currentRank,
+      newBest: bestScore,
       previousBest: bestScore,
       displacedGuestRank: null,
       guestAtRank100BeforeGuestId: null,
@@ -137,7 +137,7 @@ export class LeaderboardScoreApplyService {
     gameId: GameId,
     guestId: string,
     candidateScore: number,
-    previousBest: number | null,
+    previousBest: null | number,
   ): Promise<LeaderboardScoreDelta> {
     await this.leaderboardRepository.upsertBestScoreTx(tx, gameId, guestId, candidateScore);
     const row = await this.leaderboardRepository.getGuestBestScoreTx(tx, gameId, guestId);

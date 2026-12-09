@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, type DevicePlatform, NotificationLocale } from '@prisma/client';
+import { Prisma, NotificationLocale, type DevicePlatform } from '@prisma/client';
 
 import { GameId } from '@/common/constants';
 import { PrismaService } from '@/infra/prisma/prisma.service';
@@ -47,11 +47,11 @@ export class GuestRepository {
   updateName(gameId: GameId, id: string, name: string) {
     return this.prisma.guestPlayer.update({
       data: { name },
-      where: { gameId_id: { gameId, id } },
+      where: { gameId_id: { id, gameId } },
     });
   }
 
-  async findNamesByIds(guestIds: string[]): Promise<Map<string, string | null>> {
+  async findNamesByIds(guestIds: string[]): Promise<Map<string, null | string>> {
     if (guestIds.length === 0) {
       return new Map();
     }
@@ -69,9 +69,9 @@ export class GuestRepository {
       return await this.transferFcmToken({
         token: input.token,
         gameId: input.gameId,
+        locale: input.locale,
         guestId: input.guestId,
         platform: input.platform,
-        locale: input.locale,
       });
     } catch (error) {
       this.rethrowUniqueConflict(error);
@@ -93,8 +93,8 @@ export class GuestRepository {
       return await this.transferFcmToken({
         token,
         gameId,
-        guestId,
         locale,
+        guestId,
         platform: existing.devicePlatform ?? undefined,
       });
     } catch (error) {
@@ -105,23 +105,23 @@ export class GuestRepository {
 
   unregisterFcmToken(gameId: GameId, guestId: string) {
     return this.prisma.guestPlayer.updateMany({
+      data: { ...CLEAR_FCM_FIELDS },
       where: {
         gameId,
         id: guestId,
         fcmToken: { not: null },
       },
-      data: { ...CLEAR_FCM_FIELDS },
     });
   }
 
   findActiveFcmToken(gameId: GameId, guestId: string) {
     return this.prisma.guestPlayer.findFirst({
+      select: { id: true, gameId: true, fcmToken: true, notificationLocale: true },
       where: {
         gameId,
         id: guestId,
         fcmToken: { not: null },
       },
-      select: { gameId: true, id: true, fcmToken: true, notificationLocale: true },
     });
   }
 
@@ -146,23 +146,23 @@ export class GuestRepository {
     token: string;
     gameId: GameId;
     guestId: string;
-    locale: NotificationLocale;
     platform?: DevicePlatform;
+    locale: NotificationLocale;
   }) {
     return this.prisma.$transaction(async (tx) => {
       await tx.guestPlayer.updateMany({
+        data: { ...CLEAR_FCM_FIELDS },
         where: {
           fcmToken: params.token,
           NOT: {
             AND: [{ id: params.guestId }, { gameId: params.gameId }],
           },
         },
-        data: { ...CLEAR_FCM_FIELDS },
       });
 
       return tx.guestPlayer.update({
         where: {
-          gameId_id: { gameId: params.gameId, id: params.guestId },
+          gameId_id: { id: params.guestId, gameId: params.gameId },
         },
         data: {
           fcmToken: params.token,

@@ -13,14 +13,6 @@ import { RankPushEnqueueService } from '@/features/notifications/jobs/rank-push.
 import { NotificationDeliveryService } from '@/features/notifications/notification-delivery.service';
 
 @Module({
-  providers: [
-    FcmService,
-    RankPushProcessor,
-    RankPushScheduler,
-    DeviceTokenService,
-    RankPushEnqueueService,
-    NotificationDeliveryService,
-  ],
   controllers: [DevicesController],
   exports: [NotificationDeliveryService],
   imports: [
@@ -29,6 +21,14 @@ import { NotificationDeliveryService } from '@/features/notifications/notificati
     BullModule.registerQueue({
       name: NOTIFICATION_QUEUE.RANK_PUSH,
     }),
+  ],
+  providers: [
+    FcmService,
+    RankPushProcessor,
+    RankPushScheduler,
+    DeviceTokenService,
+    RankPushEnqueueService,
+    NotificationDeliveryService,
   ],
 })
 export class NotificationsModule {}

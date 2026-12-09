@@ -15,7 +15,7 @@ describe('RankPushEnqueueService', () => {
 
     expect(rankPushQueue.add).toHaveBeenCalledWith(
       NOTIFICATION_JOB.SEND_RANK_PUSH_BATCH,
-      { gameId: GameId.FRULOOP, weekKey },
+      { weekKey, gameId: GameId.FRULOOP },
       expect.objectContaining({
         attempts: 3,
         jobId: `rank-push-batch-${GameId.FRULOOP}-${weekKey}-start`,

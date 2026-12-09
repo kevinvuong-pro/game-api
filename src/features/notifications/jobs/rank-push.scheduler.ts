@@ -3,8 +3,8 @@ import { SchedulerRegistry } from '@nestjs/schedule';
 import { Logger, Injectable, OnModuleInit } from '@nestjs/common';
 
 import {
-  type GameId,
   GAME_CONFIG,
+  type GameId,
   NOTIFICATION_CRON,
   getGamesWithRankPushCron,
 } from '@/common/constants';

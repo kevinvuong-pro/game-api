@@ -1,8 +1,8 @@
 import {
   HttpStatus,
   HttpException,
-  UnauthorizedException,
   type ExecutionContext,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { GameId } from '@prisma/client';
 import { Reflector } from '@nestjs/core';
@@ -13,8 +13,8 @@ import { RATE_LIMIT_KEY, type RateLimitOptions } from '@/common/decorators';
 
 function createContext(request: Record<string, unknown>): ExecutionContext {
   return {
-    getHandler: () => jest.fn(),
     getClass: () => jest.fn(),
+    getHandler: () => jest.fn(),
     switchToHttp: () => ({
       getRequest: () => request,
     }),
@@ -28,15 +28,15 @@ describe('RateLimitGuard', () => {
 
   const ipOptions: RateLimitOptions = {
     limit: 3,
-    keyPrefix: 'rate:init:',
-    windowSeconds: 60,
     keySource: 'ip',
+    windowSeconds: 60,
+    keyPrefix: 'rate:init:',
   };
   const guestOptions: RateLimitOptions = {
     limit: 10,
-    keyPrefix: 'rate:name:',
     windowSeconds: 60,
     keySource: 'guest',
+    keyPrefix: 'rate:name:',
   };
 
   beforeEach(() => {
@@ -113,7 +113,7 @@ describe('RateLimitGuard', () => {
   it('requires every listed window to pass', async () => {
     reflector.getAllAndOverride.mockReturnValue([
       ipOptions,
-      { ...ipOptions, keyPrefix: 'rate:init:h:', windowSeconds: 3600, limit: 15 },
+      { ...ipOptions, limit: 15, windowSeconds: 3600, keyPrefix: 'rate:init:h:' },
     ]);
     redisService.consumeRateLimit.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
 

@@ -7,8 +7,8 @@ const guest = { guestId: 'g1', gameId: GameId.FRULOOP };
 
 describe('DevicesController', () => {
   const deviceTokenService = {
-    registerDevice: jest.fn(),
     updateDevice: jest.fn(),
+    registerDevice: jest.fn(),
     unregisterDevice: jest.fn(),
   };
   const controller = new DevicesController(deviceTokenService as unknown as DeviceTokenService);

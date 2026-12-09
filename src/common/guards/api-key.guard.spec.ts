@@ -13,8 +13,8 @@ function createContext(apiKey?: string | string[]): ExecutionContext {
   }
 
   return {
-    getHandler: () => ({}),
     getClass: () => ({}),
+    getHandler: () => ({}),
     switchToHttp: () => ({
       getRequest: () => ({ headers }),
     }),

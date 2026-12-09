@@ -18,22 +18,22 @@ describe('betterRanksWhere', () => {
 describe('LeaderboardRepository', () => {
   const leaderboard = {
     count: jest.fn(),
-    findUnique: jest.fn(),
     findMany: jest.fn(),
+    findUnique: jest.fn(),
   };
   const prisma = {
     leaderboard,
     $queryRaw: jest.fn(),
   };
   const tx = {
-    leaderboard: { ...leaderboard },
     $executeRaw: jest.fn(),
+    leaderboard: { ...leaderboard },
   };
   let repository: LeaderboardRepository;
 
   beforeEach(() => {
     jest.clearAllMocks();
-    Object.assign(tx, { leaderboard: { ...leaderboard }, $executeRaw: jest.fn() });
+    Object.assign(tx, { $executeRaw: jest.fn(), leaderboard: { ...leaderboard } });
     repository = new LeaderboardRepository(prisma as unknown as PrismaService);
   });
 
@@ -46,8 +46,8 @@ describe('LeaderboardRepository', () => {
 
     expect(leaderboard.count).toHaveBeenCalledWith({ where: { gameId: GameId.FRULOOP } });
     expect(leaderboard.findMany).toHaveBeenCalledWith({
-      take: 10,
       skip: 20,
+      take: 10,
       where: { gameId: GameId.FRULOOP },
       select: { guestId: true, bestScore: true },
       orderBy: [{ bestScore: 'desc' }, { guestId: 'asc' }],
@@ -80,8 +80,8 @@ describe('LeaderboardRepository', () => {
     expect(tx.leaderboard.findMany).toHaveBeenCalledWith({
       take: 1,
       skip: 99,
-      where: { gameId: GameId.MEMORA },
       select: { guestId: true },
+      where: { gameId: GameId.MEMORA },
       orderBy: [{ bestScore: 'desc' }, { guestId: 'asc' }],
     });
     expect(tx.$executeRaw).toHaveBeenCalled();
@@ -94,13 +94,13 @@ describe('LeaderboardRepository', () => {
 
   it('coerces bigint ranks from the batch query', async () => {
     prisma.$queryRaw.mockResolvedValue([
-      { guestId: 'g1', bestScore: 10, rank: 2n },
-      { guestId: 'g2', bestScore: 8, rank: 3 },
+      { rank: 2n, bestScore: 10, guestId: 'g1' },
+      { rank: 3, bestScore: 8, guestId: 'g2' },
     ]);
 
     await expect(repository.resolveRanksForGuests(GameId.FRULOOP, ['g1', 'g2'])).resolves.toEqual([
-      { guestId: 'g1', bestScore: 10, rank: 2 },
-      { guestId: 'g2', bestScore: 8, rank: 3 },
+      { rank: 2, bestScore: 10, guestId: 'g1' },
+      { rank: 3, bestScore: 8, guestId: 'g2' },
     ]);
   });
 });

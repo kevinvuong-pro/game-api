@@ -1,9 +1,9 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, ConflictException, NotFoundException } from '@nestjs/common';
 
 import type { AuthenticatedGuest } from '@/common/decorators';
 import { UpdateDeviceDto } from '@/features/notifications/dto/update-device.dto';
 import { RegisterDeviceDto } from '@/features/notifications/dto/register-device.dto';
-import { FcmTokenConflictError, GuestRepository } from '@/features/guest/guest.repository';
+import { GuestRepository, FcmTokenConflictError } from '@/features/guest/guest.repository';
 
 @Injectable()
 export class DeviceTokenService {

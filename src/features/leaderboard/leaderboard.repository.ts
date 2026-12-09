@@ -21,8 +21,8 @@ export class LeaderboardRepository {
 
   getGuestBestScore(gameId: GameId, guestId: string) {
     return this.prisma.leaderboard.findUnique({
-      where: { gameId_guestId: { gameId, guestId } },
       select: { bestScore: true },
+      where: { gameId_guestId: { gameId, guestId } },
     });
   }
 
@@ -44,8 +44,8 @@ export class LeaderboardRepository {
 
   getGuestBestScoreTx(tx: Prisma.TransactionClient, gameId: GameId, guestId: string) {
     return tx.leaderboard.findUnique({
-      where: { gameId_guestId: { gameId, guestId } },
       select: { bestScore: true },
+      where: { gameId_guestId: { gameId, guestId } },
     });
   }
 
@@ -93,13 +93,13 @@ export class LeaderboardRepository {
   async resolveRanksForGuests(
     gameId: GameId,
     guestIds: string[],
-  ): Promise<Array<{ guestId: string; bestScore: number; rank: number }>> {
+  ): Promise<Array<{ rank: number; guestId: string; bestScore: number }>> {
     if (guestIds.length === 0) {
       return [];
     }
 
     const rows = await this.prisma.$queryRaw<
-      Array<{ guestId: string; bestScore: number; rank: number | bigint }>
+      Array<{ guestId: string; bestScore: number; rank: bigint | number }>
     >`
       SELECT
         s."guestId" AS "guestId",
@@ -119,8 +119,8 @@ export class LeaderboardRepository {
 
     return rows.map((row) => ({
       guestId: row.guestId,
-      bestScore: Number(row.bestScore),
       rank: Number(row.rank),
+      bestScore: Number(row.bestScore),
     }));
   }
 }

@@ -25,9 +25,9 @@ describe('GuestService', () => {
     const result = await service.initializeGuest({ gameId: GameId.FRULOOP });
 
     expect(result).toEqual({
-      secretToken: expect.any(String),
       guestId: 'g1',
       gameId: GameId.FRULOOP,
+      secretToken: expect.any(String),
     });
     expect(result.secretToken).toMatch(/^[A-Za-z0-9_-]+$/);
     expect(guestRepository.create).toHaveBeenCalledWith(
@@ -44,8 +44,8 @@ describe('GuestService', () => {
     });
 
     await expect(service.updateName('g1', GameId.MEMORA, 'Player')).resolves.toEqual({
-      name: 'Player',
       guestId: 'g1',
+      name: 'Player',
       gameId: GameId.MEMORA,
     });
     expect(guestRepository.updateName).toHaveBeenCalledWith(GameId.MEMORA, 'g1', 'Player');

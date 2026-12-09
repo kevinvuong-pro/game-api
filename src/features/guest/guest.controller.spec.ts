@@ -5,8 +5,8 @@ import { GuestController } from '@/features/guest/guest.controller';
 
 describe('GuestController', () => {
   const guestService = {
-    initializeGuest: jest.fn(),
     updateName: jest.fn(),
+    initializeGuest: jest.fn(),
   };
   const controller = new GuestController(guestService as unknown as GuestService);
 

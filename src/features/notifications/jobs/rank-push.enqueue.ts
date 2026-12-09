@@ -9,7 +9,7 @@ export const RANK_PUSH_JOB_DEFAULTS = {
   attempts: 3,
   removeOnFail: 100,
   removeOnComplete: true,
-  backoff: { type: 'exponential' as const, delay: 5_000 },
+  backoff: { delay: 5_000, type: 'exponential' as const },
 };
 
 @Injectable()

@@ -27,7 +27,7 @@ function isAllowedMetadataValue(value: unknown): boolean {
   return false;
 }
 
-@ValidatorConstraint({ name: 'isValidMetadata', async: false })
+@ValidatorConstraint({ async: false, name: 'isValidMetadata' })
 class IsValidMetadataConstraint implements ValidatorConstraintInterface {
   validate(value: unknown): boolean {
     if (value === undefined || value === null) {
@@ -68,8 +68,8 @@ export function IsValidMetadata(validationOptions?: ValidationOptions) {
     registerDecorator({
       propertyName,
       name: 'isValidMetadata',
-      target: object.constructor,
       options: validationOptions,
+      target: object.constructor,
       validator: IsValidMetadataConstraint,
     });
   };

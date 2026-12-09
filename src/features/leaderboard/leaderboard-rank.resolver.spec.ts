@@ -5,8 +5,8 @@ import { LeaderboardRankResolverService } from '@/features/leaderboard/leaderboa
 
 describe('LeaderboardRankResolverService', () => {
   const leaderboardRepository = {
-    getGuestBestScore: jest.fn(),
     countBetterRanks: jest.fn(),
+    getGuestBestScore: jest.fn(),
     resolveRanksForGuests: jest.fn(),
   };
   let service: LeaderboardRankResolverService;
@@ -37,8 +37,8 @@ describe('LeaderboardRankResolverService', () => {
 
   it('maps batch ranks by guest id', async () => {
     leaderboardRepository.resolveRanksForGuests.mockResolvedValue([
-      { guestId: 'g1', rank: 1, bestScore: 100 },
-      { guestId: 'g2', rank: 2, bestScore: 90 },
+      { rank: 1, guestId: 'g1', bestScore: 100 },
+      { rank: 2, bestScore: 90, guestId: 'g2' },
     ]);
 
     await expect(service.resolveRanks(GameId.MEMORA, ['g1', 'g2'])).resolves.toEqual(

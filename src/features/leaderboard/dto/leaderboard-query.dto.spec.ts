@@ -1,11 +1,11 @@
 import { GameId } from '@prisma/client';
+import { validatePlain, constraintNames } from '@test/dto';
 
-import { constraintNames, validatePlain } from '@test/dto';
 import { LeaderboardQueryDto } from '@/features/leaderboard/dto/leaderboard-query.dto';
 
 describe('LeaderboardQueryDto', () => {
   it('applies default page and limit', async () => {
-    const { instance, errors } = await validatePlain(LeaderboardQueryDto, {
+    const { errors, instance } = await validatePlain(LeaderboardQueryDto, {
       gameId: GameId.FRULOOP,
     });
     expect(errors).toHaveLength(0);
@@ -14,10 +14,10 @@ describe('LeaderboardQueryDto', () => {
   });
 
   it('coerces numeric query strings', async () => {
-    const { instance, errors } = await validatePlain(LeaderboardQueryDto, {
-      gameId: GameId.MEMORA,
+    const { errors, instance } = await validatePlain(LeaderboardQueryDto, {
       page: '2',
       limit: '50',
+      gameId: GameId.MEMORA,
       guestId: 'a1b2c3d4-e5f6-4789-8abc-def123456789',
     });
     expect(errors).toHaveLength(0);
@@ -33,20 +33,20 @@ describe('LeaderboardQueryDto', () => {
       constraintNames(
         (
           await validatePlain(LeaderboardQueryDto, {
-            gameId: GameId.FRULOOP,
             guestId: 'not-a-uuid',
+            gameId: GameId.FRULOOP,
           })
         ).errors,
       ),
     ).toContain('isUuid');
     expect(
       constraintNames(
-        (await validatePlain(LeaderboardQueryDto, { gameId: GameId.FRULOOP, page: 0 })).errors,
+        (await validatePlain(LeaderboardQueryDto, { page: 0, gameId: GameId.FRULOOP })).errors,
       ),
     ).toContain('min');
     expect(
       constraintNames(
-        (await validatePlain(LeaderboardQueryDto, { gameId: GameId.FRULOOP, limit: 101 })).errors,
+        (await validatePlain(LeaderboardQueryDto, { limit: 101, gameId: GameId.FRULOOP })).errors,
       ),
     ).toContain('max');
   });

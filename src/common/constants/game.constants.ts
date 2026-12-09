@@ -7,10 +7,10 @@ export interface GameConfigEntry {
 }
 
 export const GAME_CONFIG: Record<GameId, GameConfigEntry> = {
-  [GameId.FRULOOP]: {
+  [GameId.MEMORA]: {
     rankPushCron: '0 9 * * 6',
   },
-  [GameId.MEMORA]: {
+  [GameId.FRULOOP]: {
     rankPushCron: '0 9 * * 6',
   },
 };

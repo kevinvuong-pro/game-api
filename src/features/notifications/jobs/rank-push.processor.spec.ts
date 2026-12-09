@@ -10,7 +10,7 @@ import type { LeaderboardRankResolverService } from '@/features/leaderboard/lead
 import type { NotificationDeliveryService } from '@/features/notifications/notification-delivery.service';
 
 function job(data: Record<string, unknown>, name = NOTIFICATION_JOB.SEND_RANK_PUSH_BATCH) {
-  return { name, data } as Job;
+  return { data, name } as Job;
 }
 
 describe('RankPushProcessor', () => {
@@ -19,7 +19,7 @@ describe('RankPushProcessor', () => {
   const deviceTokenService = { findActiveTokenBatch: jest.fn() };
   const rankResolver = { resolveRanks: jest.fn() };
   const notificationDelivery = { sendRankPush: jest.fn() };
-  const redisService = { tryMarkRankPushSent: jest.fn(), clearRankPushSent: jest.fn() };
+  const redisService = { clearRankPushSent: jest.fn(), tryMarkRankPushSent: jest.fn() };
   let processor: RankPushProcessor;
 
   beforeEach(() => {
@@ -43,7 +43,7 @@ describe('RankPushProcessor', () => {
   it('skips the broadcast when Firebase is disabled', async () => {
     fcmService.isEnabled.mockReturnValue(false);
 
-    await processor.process(job({ gameId: GameId.FRULOOP, weekKey: '2026-W34' }));
+    await processor.process(job({ weekKey: '2026-W34', gameId: GameId.FRULOOP }));
 
     expect(deviceTokenService.findActiveTokenBatch).not.toHaveBeenCalled();
     expect(rankPushQueue.add).not.toHaveBeenCalled();
@@ -52,7 +52,7 @@ describe('RankPushProcessor', () => {
   it('completes the broadcast when a batch is empty', async () => {
     deviceTokenService.findActiveTokenBatch.mockResolvedValue([]);
 
-    await processor.process(job({ gameId: GameId.FRULOOP, weekKey: '2026-W34' }));
+    await processor.process(job({ weekKey: '2026-W34', gameId: GameId.FRULOOP }));
 
     expect(rankResolver.resolveRanks).not.toHaveBeenCalled();
     expect(rankPushQueue.add).not.toHaveBeenCalled();
@@ -62,14 +62,14 @@ describe('RankPushProcessor', () => {
     deviceTokenService.findActiveTokenBatch.mockResolvedValue([
       {
         id: 'g1',
-        gameId: GameId.FRULOOP,
         fcmToken: 't1',
+        gameId: GameId.FRULOOP,
         notificationLocale: NotificationLocale.EN,
       },
       {
         id: 'g2',
-        gameId: GameId.FRULOOP,
         fcmToken: 't2',
+        gameId: GameId.FRULOOP,
         notificationLocale: NotificationLocale.VI,
       },
     ]);
@@ -82,7 +82,7 @@ describe('RankPushProcessor', () => {
     redisService.tryMarkRankPushSent.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
     notificationDelivery.sendRankPush.mockResolvedValue(true);
 
-    await processor.process(job({ gameId: GameId.FRULOOP, weekKey: '2026-W34', cursor: 'c0' }));
+    await processor.process(job({ cursor: 'c0', weekKey: '2026-W34', gameId: GameId.FRULOOP }));
 
     expect(deviceTokenService.findActiveTokenBatch).toHaveBeenCalledWith(
       GameId.FRULOOP,
@@ -99,7 +99,7 @@ describe('RankPushProcessor', () => {
     );
     expect(rankPushQueue.add).toHaveBeenCalledWith(
       NOTIFICATION_JOB.SEND_RANK_PUSH_BATCH,
-      { gameId: GameId.FRULOOP, weekKey: '2026-W34', cursor: 'g2' },
+      { cursor: 'g2', weekKey: '2026-W34', gameId: GameId.FRULOOP },
       expect.objectContaining({ jobId: 'rank-push-batch-FRULOOP-2026-W34-g2' }),
     );
   });
@@ -108,15 +108,15 @@ describe('RankPushProcessor', () => {
     deviceTokenService.findActiveTokenBatch.mockResolvedValue([
       {
         id: 'g1',
-        gameId: GameId.FRULOOP,
         fcmToken: 't1',
+        gameId: GameId.FRULOOP,
         notificationLocale: NotificationLocale.EN,
       },
     ]);
     rankResolver.resolveRanks.mockResolvedValue(new Map());
     redisService.tryMarkRankPushSent.mockResolvedValue(true);
 
-    await processor.process(job({ gameId: GameId.FRULOOP, weekKey: '2026-W01' }));
+    await processor.process(job({ weekKey: '2026-W01', gameId: GameId.FRULOOP }));
 
     expect(notificationDelivery.sendRankPush).not.toHaveBeenCalled();
     expect(redisService.clearRankPushSent).toHaveBeenCalledWith(GameId.FRULOOP, '2026-W01', 'g1');
@@ -127,8 +127,8 @@ describe('RankPushProcessor', () => {
     deviceTokenService.findActiveTokenBatch.mockResolvedValue([
       {
         id: 'g1',
-        gameId: GameId.MEMORA,
         fcmToken: 't1',
+        gameId: GameId.MEMORA,
         notificationLocale: NotificationLocale.EN,
       },
     ]);
@@ -137,7 +137,7 @@ describe('RankPushProcessor', () => {
     notificationDelivery.sendRankPush.mockResolvedValue(false);
 
     await expect(
-      processor.process(job({ gameId: GameId.MEMORA, weekKey: '2026-W02' })),
+      processor.process(job({ weekKey: '2026-W02', gameId: GameId.MEMORA })),
     ).rejects.toThrow('Rank push batch had 1 FCM failures for MEMORA');
 
     expect(redisService.clearRankPushSent).toHaveBeenCalledWith(GameId.MEMORA, '2026-W02', 'g1');

@@ -27,8 +27,8 @@ describe('AppService', () => {
 
     expect(result).toEqual(
       expect.objectContaining({
-        healthy: true,
         status: 'ok',
+        healthy: true,
         services: { db: 'connected', redis: 'connected' },
       }),
     );

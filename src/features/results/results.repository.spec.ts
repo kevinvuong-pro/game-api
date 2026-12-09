@@ -35,7 +35,7 @@ describe('ResultsRepository', () => {
     tx.gameResult.findFirst.mockResolvedValue({ id: 'existing' });
 
     await repository.submitValidatedBatch(GameId.FRULOOP, 'g1', [
-      { clientResultId: 'dup', score: 1 },
+      { score: 1, clientResultId: 'dup' },
     ]);
 
     expect(partitionService.ensurePartitionForInsertDate).toHaveBeenCalledWith(expect.any(Date));
@@ -71,9 +71,9 @@ describe('ResultsRepository', () => {
     });
 
     const result = await repository.submitValidatedBatch(GameId.FRULOOP, 'g1', [
-      { clientResultId: 'dup', score: 99 },
-      { clientResultId: 'a', score: 20 },
-      { clientResultId: 'b', score: 40, playedAt: '2026-01-01T00:00:00.000Z', metadata: { w: 1 } },
+      { score: 99, clientResultId: 'dup' },
+      { score: 20, clientResultId: 'a' },
+      { score: 40, metadata: { w: 1 }, clientResultId: 'b', playedAt: '2026-01-01T00:00:00.000Z' },
     ]);
 
     expect(tx.$executeRaw).toHaveBeenCalledTimes(3);
@@ -86,9 +86,9 @@ describe('ResultsRepository', () => {
     );
     expect(result).toEqual(
       expect.objectContaining({
-        insertedCount: 2,
         newBest: 40,
         currentRank: 3,
+        insertedCount: 2,
       }),
     );
   });
@@ -97,11 +97,11 @@ describe('ResultsRepository', () => {
     tx.gameResult.findFirst.mockResolvedValue({ id: 'existing' });
 
     await expect(
-      repository.submitValidatedBatch(GameId.FRULOOP, 'g1', [{ clientResultId: 'dup', score: 1 }]),
+      repository.submitValidatedBatch(GameId.FRULOOP, 'g1', [{ score: 1, clientResultId: 'dup' }]),
     ).resolves.toEqual(
       expect.objectContaining({
-        insertedCount: 0,
         newBest: null,
+        insertedCount: 0,
         currentRank: null,
       }),
     );

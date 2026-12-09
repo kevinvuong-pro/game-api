@@ -21,7 +21,7 @@ const RANK_PUSH_SENT_TTL_SECONDS = 8 * 24 * 60 * 60;
 
 @Injectable()
 export class RedisService implements OnModuleDestroy {
-  private readonly authMemory = new Map<string, { guest: AuthenticatedGuest; expiresAt: number }>();
+  private readonly authMemory = new Map<string, { expiresAt: number; guest: AuthenticatedGuest }>();
 
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
 
@@ -37,7 +37,7 @@ export class RedisService implements OnModuleDestroy {
     }
   }
 
-  async getAuthTokenGuestId(tokenHash: string): Promise<AuthenticatedGuest | null> {
+  async getAuthTokenGuestId(tokenHash: string): Promise<null | AuthenticatedGuest> {
     const local = this.authMemory.get(tokenHash);
     if (local && local.expiresAt > Date.now()) {
       return local.guest;
@@ -134,8 +134,8 @@ export function createRedisClient(configService: ConfigService) {
 
   return new Redis(url, {
     keepAlive: 10_000,
-    connectTimeout: 5_000,
     commandTimeout: 3_000,
+    connectTimeout: 5_000,
     maxRetriesPerRequest: 3,
   });
 }

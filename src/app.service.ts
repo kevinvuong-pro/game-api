@@ -8,11 +8,11 @@ type DependencyStatus = 'connected' | 'disconnected';
 
 @Injectable()
 export class AppService {
-  private healthCache: {
+  private healthCache: null | {
     healthy: boolean;
     expiresAt: number;
     services: { db: DependencyStatus; redis: DependencyStatus };
-  } | null = null;
+  } = null;
 
   constructor(
     private readonly prisma: PrismaService,

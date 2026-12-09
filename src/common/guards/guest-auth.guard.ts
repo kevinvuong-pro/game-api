@@ -54,7 +54,7 @@ export class GuestAuthGuard implements CanActivate {
     return true;
   }
 
-  private async getCachedGuest(tokenHash: string): Promise<AuthenticatedGuest | null> {
+  private async getCachedGuest(tokenHash: string): Promise<null | AuthenticatedGuest> {
     try {
       return await this.redisService.getAuthTokenGuestId(tokenHash);
     } catch {

@@ -29,7 +29,7 @@ export class RateLimitGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const raw = this.reflector.getAllAndOverride<RateLimitOptions | RateLimitOptions[] | undefined>(
+    const raw = this.reflector.getAllAndOverride<undefined | RateLimitOptions | RateLimitOptions[]>(
       RATE_LIMIT_KEY,
       [context.getHandler(), context.getClass()],
     );

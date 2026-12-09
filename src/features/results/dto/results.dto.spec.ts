@@ -1,13 +1,13 @@
 import { GameId } from '@prisma/client';
+import { validatePlain, constraintNames } from '@test/dto';
 
-import { constraintNames, validatePlain } from '@test/dto';
 import { SubmitResultDto } from '@/features/results/dto/submit-result.dto';
 import { SubmitResultBatchDto } from '@/features/results/dto/submit-result-batch.dto';
 
 describe('SubmitResultDto', () => {
   const valid = {
-    clientResultId: 'result-1',
     score: 12,
+    clientResultId: 'result-1',
   };
 
   it('accepts a minimal valid result', async () => {
@@ -16,11 +16,11 @@ describe('SubmitResultDto', () => {
   });
 
   it('trims clientResultId and accepts optional playedAt and metadata', async () => {
-    const { instance, errors } = await validatePlain(SubmitResultDto, {
+    const { errors, instance } = await validatePlain(SubmitResultDto, {
       ...valid,
+      metadata: { combo: 3 },
       clientResultId: '  abc  ',
       playedAt: '2026-08-18T00:00:00.000Z',
-      metadata: { combo: 3 },
     });
     expect(errors).toHaveLength(0);
     expect(instance.clientResultId).toBe('abc');
@@ -50,7 +50,7 @@ describe('SubmitResultBatchDto', () => {
   it('accepts a batch of 1–50 items', async () => {
     const { errors } = await validatePlain(SubmitResultBatchDto, {
       gameId: GameId.MEMORA,
-      items: [{ clientResultId: 'r1', score: 1 }],
+      items: [{ score: 1, clientResultId: 'r1' }],
     });
     expect(errors).toHaveLength(0);
   });
@@ -58,17 +58,17 @@ describe('SubmitResultBatchDto', () => {
   it('rejects an empty or oversized batch', async () => {
     expect(
       constraintNames(
-        (await validatePlain(SubmitResultBatchDto, { gameId: GameId.FRULOOP, items: [] })).errors,
+        (await validatePlain(SubmitResultBatchDto, { items: [], gameId: GameId.FRULOOP })).errors,
       ),
     ).toContain('arrayMinSize');
 
     const items = Array.from({ length: 51 }, (_, i) => ({
-      clientResultId: `r${i}`,
       score: i,
+      clientResultId: `r${i}`,
     }));
     expect(
       constraintNames(
-        (await validatePlain(SubmitResultBatchDto, { gameId: GameId.FRULOOP, items })).errors,
+        (await validatePlain(SubmitResultBatchDto, { items, gameId: GameId.FRULOOP })).errors,
       ),
     ).toContain('arrayMaxSize');
   });

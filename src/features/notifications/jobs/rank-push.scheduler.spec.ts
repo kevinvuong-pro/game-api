@@ -5,11 +5,11 @@ import { GAME_CONFIG, NOTIFICATION_CRON } from '@/common/constants';
 import { RankPushScheduler } from '@/features/notifications/jobs/rank-push.scheduler';
 import type { RankPushEnqueueService } from '@/features/notifications/jobs/rank-push.enqueue';
 
-const cronJobs: Array<{ expression: string; onTick: () => void; timezone: string }> = [];
+const cronJobs: Array<{ timezone: string; expression: string; onTick: () => void }> = [];
 
 jest.mock('cron', () => ({
   CronJob: jest.fn().mockImplementation((expression, onTick, _onComplete, _start, timezone) => {
-    cronJobs.push({ expression, onTick, timezone });
+    cronJobs.push({ onTick, timezone, expression });
     return { start: jest.fn() };
   }),
 }));
@@ -43,8 +43,8 @@ describe('RankPushScheduler', () => {
     expect(cronJobs).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          expression: GAME_CONFIG[GameId.FRULOOP].rankPushCron,
           timezone: NOTIFICATION_CRON.TIMEZONE,
+          expression: GAME_CONFIG[GameId.FRULOOP].rankPushCron,
         }),
       ]),
     );
